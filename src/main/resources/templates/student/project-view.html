@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${project.title} + ' - NetXperts DevOps LMS'">Project View</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/student/dashboard}">
+            <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+            <span>DevOps LMS</span>
+        </a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/student/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/student/certificates}"><i class="fas fa-certificate"></i> Certificates</a></li>
+            <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <div class="main-content">
+        <aside class="sidebar">
+            <a th:href="@{'/student/courses/' + ${course.id}}" class="btn btn-secondary mb-3" style="width: 100%;">
+                <i class="fas fa-arrow-left"></i> Back to Course
+            </a>
+            
+            <!-- Project Progress -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h4><i class="fas fa-tasks"></i> Your Progress</h4>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li class="mb-2">
+                            <i th:class="${progress.videoWatched ? 'fas fa-check-circle' : 'far fa-circle'}"
+                               th:style="${progress.videoWatched ? 'color: var(--success)' : ''}"></i>
+                            Video Watched
+                        </li>
+                        <li class="mb-2">
+                            <i th:class="${progress.pptViewed ? 'fas fa-check-circle' : 'far fa-circle'}"
+                               th:style="${progress.pptViewed ? 'color: var(--success)' : ''}"></i>
+                            PPT Viewed
+                        </li>
+                        <li class="mb-2">
+                            <i th:class="${progress.notesRead ? 'fas fa-check-circle' : 'far fa-circle'}"
+                               th:style="${progress.notesRead ? 'color: var(--success)' : ''}"></i>
+                            Notes Read
+                        </li>
+                        <li class="mb-2">
+                            <i th:class="${progress.assignmentCompleted ? 'fas fa-check-circle' : 'far fa-circle'}"
+                               th:style="${progress.assignmentCompleted ? 'color: var(--success)' : ''}"></i>
+                            Assignment Done
+                        </li>
+                    </ul>
+                    
+                    <div th:if="${progress.completed}" class="mt-3 text-center">
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: var(--primary-green);"></i>
+                        <p class="mt-1"><strong>Project Complete!</strong></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation -->
+            <div class="card">
+                <div class="card-body">
+                    <h4><i class="fas fa-compass"></i> Navigation</h4>
+                    <div class="mt-2">
+                        <a th:if="${prevProject}" th:href="@{'/student/courses/' + ${course.id} + '/projects/' + ${prevProject.id}}" 
+                           class="btn btn-sm btn-secondary mb-2" style="width: 100%;">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                        <a th:if="${nextProject}" th:href="@{'/student/courses/' + ${course.id} + '/projects/' + ${nextProject.id}}" 
+                           class="btn btn-sm btn-primary" style="width: 100%;">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <div class="content-area">
+            <!-- Project Header -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <div class="d-flex align-center gap-2">
+                        <span class="project-number" th:text="${project.orderIndex}">1</span>
+                        <div>
+                            <h1 th:text="${project.title}">Project Title</h1>
+                            <p style="opacity: 0.9;" th:text="${course.title}">Course Name</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p th:text="${project.description}">Project description</p>
+                    <div class="course-meta mt-2">
+                        <span><i class="fas fa-clock"></i> <span th:text="${project.durationMinutes}">0</span> minutes</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="video-tab">
+                    <i class="fas fa-video"></i> Video
+                </button>
+                <button class="tab-btn" data-tab="ppt-tab">
+                    <i class="fas fa-file-powerpoint"></i> Presentation
+                </button>
+                <button class="tab-btn" data-tab="notes-tab">
+                    <i class="fas fa-sticky-note"></i> Notes
+                </button>
+                <button class="tab-btn" data-tab="assignment-tab">
+                    <i class="fas fa-tasks"></i> Assignment
+                </button>
+            </div>
+            
+            <!-- Video Tab -->
+            <div id="video-tab" class="tab-content active">
+                <div th:if="${project.videoUrl}" class="video-container">
+                    <div class="video-wrapper">
+                        <!-- Google Drive Video -->
+                        <iframe th:if="${project.videoUrl.contains('drive.google.com')}"
+                                th:src="${project.videoUrl.replace('/view', '/preview').replace('/edit', '/preview')}"
+                                allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        <!-- YouTube Video -->
+                        <iframe th:if="${project.videoUrl.contains('youtube.com') || project.videoUrl.contains('youtu.be')}"
+                                th:src="${'https://www.youtube.com/embed/' + (project.videoUrl.contains('v=') ? project.videoUrl.substring(project.videoUrl.indexOf('v=') + 2).split('&')[0] : project.videoUrl.substring(project.videoUrl.lastIndexOf('/') + 1))}"
+                                allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        <!-- Direct URL -->
+                        <iframe th:if="${!project.videoUrl.contains('drive.google.com') && !project.videoUrl.contains('youtube.com') && !project.videoUrl.contains('youtu.be')}"
+                                th:src="${project.videoUrl}"
+                                allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div th:unless="${project.videoUrl}" class="text-center p-4">
+                    <i class="fas fa-video-slash" style="font-size: 3rem; color: var(--text-light);"></i>
+                    <p class="mt-2">No video available for this project</p>
+                </div>
+                
+                <div class="mt-3" th:if="${project.videoUrl}">
+                    <button th:if="${!progress.videoWatched}" 
+                            class="btn btn-success mark-video-watched" 
+                            th:data-project-id="${project.id}">
+                        <i class="fas fa-check"></i> Mark Video as Watched
+                    </button>
+                    <button th:if="${progress.videoWatched}" class="btn btn-success" disabled>
+                        <i class="fas fa-check-circle"></i> Video Completed
+                    </button>
+                </div>
+            </div>
+            
+            <!-- PPT Tab -->
+            <div id="ppt-tab" class="tab-content">
+                <div th:if="${project.pptUrl}" class="video-container">
+                    <div class="video-wrapper">
+                        <!-- Google Slides -->
+                        <iframe th:if="${project.pptUrl.contains('docs.google.com/presentation')}"
+                                th:src="${project.pptUrl.replace('/edit', '/embed').replace('/view', '/embed')}"
+                                allowfullscreen></iframe>
+                        <!-- Google Drive PPT -->
+                        <iframe th:if="${project.pptUrl.contains('drive.google.com')}"
+                                th:src="${project.pptUrl.replace('/view', '/preview')}"
+                                allowfullscreen></iframe>
+                        <!-- Direct URL -->
+                        <iframe th:if="${!project.pptUrl.contains('google.com')}"
+                                th:src="${project.pptUrl}"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+                <div th:unless="${project.pptUrl}" class="text-center p-4">
+                    <i class="fas fa-file-powerpoint" style="font-size: 3rem; color: var(--text-light);"></i>
+                    <p class="mt-2">No presentation available for this project</p>
+                </div>
+                
+                <div class="mt-3" th:if="${project.pptUrl}">
+                    <a th:href="${project.pptUrl}" target="_blank" class="btn btn-secondary">
+                        <i class="fas fa-external-link-alt"></i> Open in New Tab
+                    </a>
+                    <button th:if="${!progress.pptViewed}" 
+                            class="btn btn-success mark-ppt-viewed" 
+                            th:data-project-id="${project.id}">
+                        <i class="fas fa-check"></i> Mark PPT as Viewed
+                    </button>
+                    <button th:if="${progress.pptViewed}" class="btn btn-success" disabled>
+                        <i class="fas fa-check-circle"></i> PPT Completed
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Notes Tab -->
+            <div id="notes-tab" class="tab-content">
+                <!-- Short Notes (inline) -->
+                <div th:if="${project.shortNotes}" class="card mb-3">
+                    <div class="card-header">
+                        <h3><i class="fas fa-lightbulb"></i> Quick Reference Notes</h3>
+                    </div>
+                    <div class="card-body">
+                        <div th:utext="${#strings.replace(project.shortNotes, T(System).lineSeparator(), '<br/>')}">Notes content</div>
+                    </div>
+                </div>
+                
+                <!-- External Notes Document -->
+                <div th:if="${project.notesUrl}" class="video-container">
+                    <div class="video-wrapper">
+                        <!-- Google Docs -->
+                        <iframe th:if="${project.notesUrl.contains('docs.google.com/document')}"
+                                th:src="${project.notesUrl.replace('/edit', '/preview').replace('/view', '/preview')}"
+                                allowfullscreen></iframe>
+                        <!-- Google Drive Document -->
+                        <iframe th:if="${project.notesUrl.contains('drive.google.com')}"
+                                th:src="${project.notesUrl.replace('/view', '/preview')}"
+                                allowfullscreen></iframe>
+                        <!-- Direct URL -->
+                        <iframe th:if="${!project.notesUrl.contains('google.com')}"
+                                th:src="${project.notesUrl}"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+                
+                <div th:if="${!project.shortNotes && !project.notesUrl}" class="text-center p-4">
+                    <i class="fas fa-sticky-note" style="font-size: 3rem; color: var(--text-light);"></i>
+                    <p class="mt-2">No notes available for this project</p>
+                </div>
+                
+                <div class="mt-3" th:if="${project.shortNotes || project.notesUrl}">
+                    <a th:if="${project.notesUrl}" th:href="${project.notesUrl}" target="_blank" class="btn btn-secondary">
+                        <i class="fas fa-external-link-alt"></i> Open Document
+                    </a>
+                    <button th:if="${!progress.notesRead}" 
+                            class="btn btn-success mark-notes-read" 
+                            th:data-project-id="${project.id}">
+                        <i class="fas fa-check"></i> Mark Notes as Read
+                    </button>
+                    <button th:if="${progress.notesRead}" class="btn btn-success" disabled>
+                        <i class="fas fa-check-circle"></i> Notes Completed
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Assignment Tab -->
+            <div id="assignment-tab" class="tab-content">
+                <div th:if="${project.assignmentTitle || project.assignmentDescription || project.assignmentUrl}">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3><i class="fas fa-tasks"></i> <span th:text="${project.assignmentTitle ?: 'Assignment'}">Assignment</span></h3>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${project.assignmentDescription}" 
+                                 th:utext="${#strings.replace(project.assignmentDescription, T(System).lineSeparator(), '<br/>')}">
+                                Assignment instructions
+                            </div>
+                            
+                            <div th:if="${project.assignmentUrl}" class="mt-3">
+                                <a th:href="${project.assignmentUrl}" target="_blank" class="btn btn-primary">
+                                    <i class="fas fa-download"></i> Download Assignment Materials
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Admin for Questions -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h3><i class="fas fa-question-circle"></i> Have Questions?</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>If you have any questions about this assignment, contact the admin:</p>
+                            <a th:href="'mailto:' + ${adminEmail} + '?subject=Assignment Query: ' + ${project.title}" 
+                               class="btn btn-primary mt-2">
+                                <i class="fas fa-envelope"></i> Email: <span th:text="${adminEmail}">admin@email.com</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button th:if="${!progress.assignmentCompleted}" 
+                                class="btn btn-success btn-lg mark-assignment-completed" 
+                                th:data-project-id="${project.id}">
+                            <i class="fas fa-check-double"></i> Mark Assignment as Completed
+                        </button>
+                        <button th:if="${progress.assignmentCompleted}" class="btn btn-success btn-lg" disabled>
+                            <i class="fas fa-check-circle"></i> Assignment Completed
+                        </button>
+                    </div>
+                </div>
+                
+                <div th:unless="${project.assignmentTitle || project.assignmentDescription || project.assignmentUrl}" 
+                     class="text-center p-4">
+                    <i class="fas fa-clipboard-check" style="font-size: 3rem; color: var(--text-light);"></i>
+                    <p class="mt-2">No assignment for this project</p>
+                    <button th:if="${!progress.assignmentCompleted}" 
+                            class="btn btn-success mark-assignment-completed mt-2" 
+                            th:data-project-id="${project.id}">
+                        <i class="fas fa-check"></i> Mark as Complete (No Assignment)
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="d-flex justify-between mt-4">
+                <a th:if="${prevProject}" th:href="@{'/student/courses/' + ${course.id} + '/projects/' + ${prevProject.id}}" 
+                   class="btn btn-secondary">
+                    <i class="fas fa-chevron-left"></i> Previous: <span th:text="${prevProject.title}">Previous</span>
+                </a>
+                <span th:unless="${prevProject}"></span>
+                
+                <a th:if="${nextProject}" th:href="@{'/student/courses/' + ${course.id} + '/projects/' + ${nextProject.id}}" 
+                   class="btn btn-primary">
+                    Next: <span th:text="${nextProject.title}">Next</span> <i class="fas fa-chevron-right"></i>
+                </a>
+                <a th:unless="${nextProject}" th:href="@{'/student/courses/' + ${course.id}}" class="btn btn-success">
+                    <i class="fas fa-flag-checkered"></i> Finish Course
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

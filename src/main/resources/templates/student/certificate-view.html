@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate - NetXperts DevOps LMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .certificate { border: 8px double #2E4A7D !important; }
+            body { background: white !important; }
+        }
+        
+        .certificate-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        
+        .certificate {
+            background: white;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232E4A7D' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            border: 8px double #2E4A7D;
+            border-radius: 16px;
+            padding: 3rem 4rem;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+        
+        .certificate::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px solid #6BBF4E;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+        
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .certificate-header img {
+            height: 100px;
+            margin-bottom: 1rem;
+        }
+        
+        .certificate-header h1 {
+            font-size: 3rem;
+            color: #2E4A7D;
+            margin: 0;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        
+        .certificate-header h2 {
+            font-size: 1.25rem;
+            color: #6B7280;
+            font-weight: 400;
+            margin-top: 0.5rem;
+            letter-spacing: 2px;
+        }
+        
+        .certificate-body {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .certificate-body p.presented {
+            font-size: 1rem;
+            color: #6B7280;
+            margin-bottom: 1rem;
+        }
+        
+        .certificate-name {
+            font-size: 2.5rem;
+            color: #6BBF4E;
+            font-weight: 700;
+            font-family: 'Georgia', serif;
+            margin: 1rem 0;
+            border-bottom: 3px solid #6BBF4E;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+        
+        .certificate-body p.completion {
+            font-size: 1rem;
+            color: #6B7280;
+            margin: 1.5rem 0;
+        }
+        
+        .certificate-course {
+            font-size: 1.75rem;
+            color: #2E4A7D;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+        
+        .certificate-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid #E0E5EC;
+        }
+        
+        .certificate-info {
+            text-align: center;
+        }
+        
+        .certificate-info .label {
+            font-size: 0.75rem;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .certificate-info .value {
+            font-size: 1rem;
+            color: #1F2937;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+        
+        .signature-line {
+            width: 200px;
+            border-top: 2px solid #2E4A7D;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <nav class="navbar">
+            <a class="navbar-brand" th:href="@{/student/dashboard}">
+                <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+                <span>DevOps LMS</span>
+            </a>
+            <ul class="navbar-nav">
+                <li><a th:href="@{/student/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a th:href="@{/student/certificates}" class="active"><i class="fas fa-certificate"></i> Certificates</a></li>
+                <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+    
+    <div class="certificate-container">
+        <div class="no-print" style="text-align: center; margin-bottom: 2rem;">
+            <a th:href="@{/student/certificates}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Certificates
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Print Certificate
+            </button>
+        </div>
+        
+        <div class="certificate">
+            <div class="certificate-header">
+                <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts Logo">
+                <h1>Certificate</h1>
+                <h2>of Completion</h2>
+            </div>
+            
+            <div class="certificate-body">
+                <p class="presented">This is to certify that</p>
+                
+                <div class="certificate-name" th:text="${certificate.student.fullName}">Student Name</div>
+                
+                <p class="completion">has successfully completed the course</p>
+                
+                <div class="certificate-course" th:text="${certificate.course.title}">Course Title</div>
+                
+                <p class="completion">
+                    demonstrating proficiency in all course materials and assignments
+                    <br>at NetXperts (Pvt) Ltd.
+                </p>
+            </div>
+            
+            <div class="certificate-footer">
+                <div class="certificate-info">
+                    <div class="label">Issue Date</div>
+                    <div class="value" th:text="${#temporals.format(certificate.issueDate, 'MMMM dd, yyyy')}">January 01, 2024</div>
+                </div>
+                
+                <div class="certificate-info">
+                    <div class="signature-line"></div>
+                    <div class="label" style="margin-top: 0.5rem;">Authorized Signature</div>
+                </div>
+                
+                <div class="certificate-info">
+                    <div class="label">Certificate No.</div>
+                    <div class="value" th:text="${certificate.certificateNumber}">NXP-123456789</div>
+                    <div class="label" style="margin-top: 0.5rem;">Verification Code</div>
+                    <div class="value" th:text="${certificate.verificationCode}">ABCD1234</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-print" style="text-align: center; margin-top: 2rem;">
+            <p style="color: var(--text-light);">
+                Verify this certificate at: 
+                <a th:href="@{'/verify-certificate/' + ${certificate.verificationCode}}" 
+                   th:text="${#httpServletRequest.scheme + '://' + #httpServletRequest.serverName + '/verify-certificate/' + certificate.verificationCode}">
+                    Verification Link
+                </a>
+            </p>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - NetXperts DevOps LMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/student/dashboard}">
+            <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+            <span>DevOps LMS</span>
+        </a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/student/dashboard}" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/student/certificates}"><i class="fas fa-certificate"></i> Certificates</a></li>
+            <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <div class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="text-center mb-3">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-blue), var(--primary-green)); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <h3 class="mt-2" th:text="${userName}">Student Name</h3>
+                <p style="color: var(--text-light);">Student</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a th:href="@{/student/dashboard}" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a th:href="@{/student/certificates}"><i class="fas fa-certificate"></i> My Certificates</a></li>
+            </ul>
+            
+            <!-- Contact Admin -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h4><i class="fas fa-envelope"></i> Need Help?</h4>
+                    <p style="font-size: 0.875rem; color: var(--text-light);">Contact Admin for any questions</p>
+                    <a href="mailto:pmauyooran@gmail.com" class="btn btn-sm btn-primary mt-2" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i> Email Admin
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="content-area">
+            <h1><i class="fas fa-graduation-cap"></i> Welcome, <span th:text="${userName}">Student</span>!</h1>
+            <p class="mb-3">Continue your DevOps learning journey</p>
+            
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${#lists.size(courses)}">0</h3>
+                        <p>Available Courses</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${completedProjects}">0</h3>
+                        <p>Completed Projects</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 th:text="${#lists.size(certificates)}">0</h3>
+                        <p>Certificates Earned</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Courses Section -->
+            <h2 class="mt-4 mb-2"><i class="fas fa-book"></i> Available Courses</h2>
+            
+            <div th:if="${#lists.isEmpty(courses)}" class="card">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-book-open" style="font-size: 3rem; color: var(--text-light);"></i>
+                    <h3 class="mt-2">No Courses Available</h3>
+                    <p>Check back later for new courses!</p>
+                </div>
+            </div>
+            
+            <div class="course-grid" th:unless="${#lists.isEmpty(courses)}">
+                <div class="course-card" th:each="course : ${courses}">
+                    <div class="course-thumbnail">
+                        <img th:if="${course.thumbnailUrl}" th:src="${course.thumbnailUrl}" alt="Course Thumbnail">
+                        <i th:unless="${course.thumbnailUrl}" class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="course-info">
+                        <h3 th:text="${course.title}">Course Title</h3>
+                        <p th:text="${#strings.abbreviate(course.description, 100)}">Course description...</p>
+                        <div class="course-meta">
+                            <span><i class="fas fa-project-diagram"></i> <span th:text="${course.totalProjects}">0</span> Projects</span>
+                            <span><i class="fas fa-clock"></i> <span th:text="${course.durationHours}">0</span> Hours</span>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span class="progress-text" th:text="${courseProgress[course.id]} + '%'">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" 
+                                     th:classappend="${courseProgress[course.id] == 100 ? 'complete' : ''}"
+                                     th:style="'width: ' + ${courseProgress[course.id]} + '%'"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{'/student/courses/' + ${course.id}}" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-play-circle"></i>
+                            <span th:text="${courseProgress[course.id] == 0 ? 'Start Course' : (courseProgress[course.id] == 100 ? 'Review Course' : 'Continue Learning')}">Start Course</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Certificates Section -->
+            <div th:if="${!#lists.isEmpty(certificates)}" class="mt-4">
+                <h2 class="mb-2"><i class="fas fa-trophy"></i> Your Certificates</h2>
+                <div class="course-grid">
+                    <div class="card" th:each="cert : ${certificates}">
+                        <div class="card-body">
+                            <div class="d-flex align-center gap-2">
+                                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary-green), var(--primary-green-light)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <div>
+                                    <h4 th:text="${cert.course.title}">Course Name</h4>
+                                    <p style="font-size: 0.875rem; color: var(--text-light);">
+                                        Completed on <span th:text="${#temporals.format(cert.issueDate, 'MMM dd, yyyy')}">Date</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <a th:href="@{'/student/certificates/' + ${cert.id}}" class="btn btn-sm btn-success mt-2">
+                                <i class="fas fa-eye"></i> View Certificate
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

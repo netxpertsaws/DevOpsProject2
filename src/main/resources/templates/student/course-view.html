@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${course.title} + ' - NetXperts DevOps LMS'">Course View</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/student/dashboard}">
+            <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+            <span>DevOps LMS</span>
+        </a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/student/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/student/certificates}"><i class="fas fa-certificate"></i> Certificates</a></li>
+            <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <div class="main-content">
+        <aside class="sidebar">
+            <a th:href="@{/student/dashboard}" class="btn btn-secondary mb-3" style="width: 100%;">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            
+            <!-- Course Progress -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h4><i class="fas fa-chart-pie"></i> Course Progress</h4>
+                    <div class="progress-container mt-2">
+                        <div class="progress-bar" style="height: 20px;">
+                            <div class="progress-fill" 
+                                 th:classappend="${overallProgress == 100 ? 'complete' : ''}"
+                                 th:style="'width: ' + ${overallProgress} + '%'"></div>
+                        </div>
+                        <div class="text-center mt-1">
+                            <strong th:text="${overallProgress} + '%'">0%</strong> Complete
+                        </div>
+                    </div>
+                    
+                    <div th:if="${overallProgress == 100 && hasCertificate}" class="mt-3 text-center">
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: var(--primary-green);"></i>
+                        <p class="mt-1"><strong>Course Completed!</strong></p>
+                        <a th:href="@{/student/certificates}" class="btn btn-sm btn-success mt-1">
+                            <i class="fas fa-certificate"></i> View Certificate
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact Admin -->
+            <div class="card">
+                <div class="card-body">
+                    <h4><i class="fas fa-question-circle"></i> Need Help?</h4>
+                    <p style="font-size: 0.875rem; color: var(--text-light);">Questions about assignments?</p>
+                    <a th:href="'mailto:' + ${adminEmail}" class="btn btn-sm btn-primary mt-2" style="width: 100%;">
+                        <i class="fas fa-envelope"></i> Contact Admin
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <div class="content-area">
+            <!-- Course Header -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h1><i class="fas fa-book-open"></i> <span th:text="${course.title}">Course Title</span></h1>
+                </div>
+                <div class="card-body">
+                    <p th:text="${course.description}">Course description</p>
+                    <div class="course-meta mt-2">
+                        <span><i class="fas fa-project-diagram"></i> <span th:text="${#lists.size(projects)}">0</span> Projects</span>
+                        <span><i class="fas fa-clock"></i> <span th:text="${course.durationHours}">0</span> Hours</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            
+            <!-- Projects List -->
+            <h2 class="mb-2"><i class="fas fa-list"></i> Course Projects</h2>
+            
+            <ul class="project-list">
+                <li class="project-item" th:each="project : ${projects}">
+                    <div class="project-number" 
+                         th:classappend="${progressMap[project.id] != null && progressMap[project.id].completed ? 'completed' : ''}"
+                         th:text="${project.orderIndex}">1</div>
+                    <div class="project-details">
+                        <h4 th:text="${project.title}">Project Title</h4>
+                        <p th:text="${#strings.abbreviate(project.description, 100)}">Project description</p>
+                        <div class="course-meta mt-1">
+                            <span th:if="${project.videoUrl}"><i class="fas fa-video"></i> Video</span>
+                            <span th:if="${project.pptUrl}"><i class="fas fa-file-powerpoint"></i> PPT</span>
+                            <span th:if="${project.notesUrl || project.shortNotes}"><i class="fas fa-sticky-note"></i> Notes</span>
+                            <span th:if="${project.assignmentTitle}"><i class="fas fa-tasks"></i> Assignment</span>
+                            <span><i class="fas fa-clock"></i> <span th:text="${project.durationMinutes}">0</span> mins</span>
+                        </div>
+                        
+                        <!-- Mini Progress -->
+                        <div th:if="${progressMap[project.id] != null}" class="mt-2">
+                            <div class="d-flex gap-1">
+                                <span th:if="${progressMap[project.id].videoWatched}" class="status-badge completed">
+                                    <i class="fas fa-check"></i> Video
+                                </span>
+                                <span th:if="${progressMap[project.id].pptViewed}" class="status-badge completed">
+                                    <i class="fas fa-check"></i> PPT
+                                </span>
+                                <span th:if="${progressMap[project.id].notesRead}" class="status-badge completed">
+                                    <i class="fas fa-check"></i> Notes
+                                </span>
+                                <span th:if="${progressMap[project.id].assignmentCompleted}" class="status-badge completed">
+                                    <i class="fas fa-check"></i> Assignment
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-status">
+                        <span th:if="${progressMap[project.id] != null && progressMap[project.id].completed}" 
+                              class="status-badge completed">
+                            <i class="fas fa-check-circle"></i> Completed
+                        </span>
+                        <span th:if="${progressMap[project.id] == null}" 
+                              class="status-badge pending">Not Started</span>
+                        <span th:if="${progressMap[project.id] != null && !progressMap[project.id].completed}" 
+                              class="status-badge pending">In Progress</span>
+                    </div>
+                    <a th:href="@{'/student/courses/' + ${course.id} + '/projects/' + ${project.id}}" 
+                       class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        <span th:text="${progressMap[project.id] == null ? 'Start' : (progressMap[project.id].completed ? 'Review' : 'Continue')}">Start</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

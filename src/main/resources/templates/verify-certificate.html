@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Certificate - NetXperts DevOps LMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container" style="min-height: 100vh;">
+        <div class="auth-card" style="max-width: 600px;">
+            <div class="auth-logo">
+                <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts Logo">
+            </div>
+            <h2 class="auth-title"><i class="fas fa-shield-alt"></i> Certificate Verification</h2>
+            
+            <!-- Verification Form -->
+            <div th:unless="${verified != null}">
+                <p class="text-center mb-3">Enter the certificate number or verification code to verify its authenticity.</p>
+                <form th:action="@{/verify-certificate}" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="code">
+                            <i class="fas fa-key"></i> Certificate Number / Verification Code
+                        </label>
+                        <input type="text" id="code" name="code" class="form-control" 
+                               placeholder="Enter code (e.g., NXP-123456 or ABCD1234)" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                        <i class="fas fa-search"></i> Verify Certificate
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Verification Result - Success -->
+            <div th:if="${verified == true}">
+                <div class="text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--success), #34D399); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h3 class="mt-3" style="color: var(--success);">Certificate Verified!</h3>
+                    <p>This certificate is authentic and was issued by NetXperts (Pvt) Ltd.</p>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <table style="width: 100%;">
+                            <tr>
+                                <td style="padding: 0.5rem 0; color: var(--text-light);">Student Name:</td>
+                                <td style="padding: 0.5rem 0; font-weight: 600;" th:text="${certificate.student.fullName}">Name</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0; color: var(--text-light);">Course:</td>
+                                <td style="padding: 0.5rem 0; font-weight: 600;" th:text="${certificate.course.title}">Course</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0; color: var(--text-light);">Certificate Number:</td>
+                                <td style="padding: 0.5rem 0; font-weight: 600;" th:text="${certificate.certificateNumber}">NXP-123</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0; color: var(--text-light);">Issue Date:</td>
+                                <td style="padding: 0.5rem 0; font-weight: 600;" th:text="${#temporals.format(certificate.issueDate, 'MMMM dd, yyyy')}">Date</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.5rem 0; color: var(--text-light);">Verification Code:</td>
+                                <td style="padding: 0.5rem 0; font-weight: 600;" th:text="${certificate.verificationCode}">Code</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a th:href="@{/verify-certificate}" class="btn btn-secondary">
+                        <i class="fas fa-search"></i> Verify Another
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Verification Result - Failed -->
+            <div th:if="${verified == false}">
+                <div class="text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--danger), #F87171); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <h3 class="mt-3" style="color: var(--danger);">Certificate Not Found</h3>
+                    <p th:text="${error}">The certificate could not be verified.</p>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a th:href="@{/verify-certificate}" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Try Again
+                    </a>
+                </div>
+            </div>
+            
+            <div class="auth-footer">
+                <p><a th:href="@{/login}"><i class="fas fa-home"></i> Return to Login</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

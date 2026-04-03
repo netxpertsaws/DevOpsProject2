@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${course.id != null ? 'Edit Course' : 'New Course'} + ' - NetXperts DevOps LMS'">Course Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/admin/dashboard}">
+            <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+            <span>DevOps LMS</span>
+        </a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/admin/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/admin/courses}" class="active"><i class="fas fa-book"></i> Courses</a></li>
+            <li><a th:href="@{/admin/students}"><i class="fas fa-users"></i> Students</a></li>
+            <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <div class="main-content">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a th:href="@{/admin/courses}" class="active"><i class="fas fa-book-open"></i> Manage Courses</a></li>
+                <li><a th:href="@{/admin/students}"><i class="fas fa-user-graduate"></i> Manage Students</a></li>
+            </ul>
+        </aside>
+        
+        <div class="content-area">
+            <div class="d-flex justify-between align-center mb-3">
+                <h1>
+                    <i class="fas fa-book"></i>
+                    <span th:text="${course.id != null ? 'Edit Course' : 'Create New Course'}">Course Form</span>
+                </h1>
+                <a th:href="@{/admin/courses}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Courses
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="${course.id != null ? '/admin/courses/' + course.id + '/update' : '/admin/courses/save'}" method="post">
+                        <div class="form-group">
+                            <label class="form-label" for="title">
+                                <i class="fas fa-heading"></i> Course Title *
+                            </label>
+                            <input type="text" id="title" name="title" class="form-control" 
+                                   th:value="${course.title}" placeholder="e.g., DevOps Fundamentals" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="description">
+                                <i class="fas fa-align-left"></i> Description *
+                            </label>
+                            <textarea id="description" name="description" class="form-control" 
+                                      placeholder="Describe the course content and objectives..." required
+                                      th:text="${course.description}"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="thumbnailUrl">
+                                <i class="fas fa-image"></i> Thumbnail URL (Optional)
+                            </label>
+                            <input type="url" id="thumbnailUrl" name="thumbnailUrl" class="form-control" 
+                                   th:value="${course.thumbnailUrl}" placeholder="https://example.com/image.jpg">
+                            <small style="color: var(--text-light);">Enter a URL for the course thumbnail image</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="durationHours">
+                                <i class="fas fa-clock"></i> Duration (Hours) *
+                            </label>
+                            <input type="number" id="durationHours" name="durationHours" class="form-control" 
+                                   th:value="${course.durationHours}" placeholder="e.g., 40" min="1" required>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i>
+                                <span th:text="${course.id != null ? 'Update Course' : 'Create Course'}">Save</span>
+                            </button>
+                            <a th:href="@{/admin/courses}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

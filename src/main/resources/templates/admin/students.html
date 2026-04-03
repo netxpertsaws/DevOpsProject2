@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - NetXperts DevOps LMS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/admin/dashboard}">
+            <img th:src="@{/images/netxperts_logo.png}" alt="NetXperts">
+            <span>DevOps LMS</span>
+        </a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/admin/dashboard}"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a th:href="@{/admin/courses}"><i class="fas fa-book"></i> Courses</a></li>
+            <li><a th:href="@{/admin/students}" class="active"><i class="fas fa-users"></i> Students</a></li>
+            <li><a th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <div class="main-content">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a th:href="@{/admin/courses}"><i class="fas fa-book-open"></i> Manage Courses</a></li>
+                <li><a th:href="@{/admin/students}" class="active"><i class="fas fa-user-graduate"></i> Manage Students</a></li>
+            </ul>
+        </aside>
+        
+        <div class="content-area">
+            <h1><i class="fas fa-user-graduate"></i> Manage Students</h1>
+            
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            
+            <!-- Students Table -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(students)}" class="text-center p-4">
+                        <i class="fas fa-users" style="font-size: 3rem; color: var(--text-light);"></i>
+                        <h3 class="mt-2">No Students Registered</h3>
+                        <p>Students will appear here once they register.</p>
+                    </div>
+                    
+                    <div class="table-container" th:unless="${#lists.isEmpty(students)}">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="student, iterStat : ${students}">
+                                    <td th:text="${iterStat.index + 1}">1</td>
+                                    <td th:text="${student.fullName}">Student Name</td>
+                                    <td th:text="${student.username}">username</td>
+                                    <td>
+                                        <a th:href="'mailto:' + ${student.email}" th:text="${student.email}">email@example.com</a>
+                                    </td>
+                                    <td th:text="${student.phoneNumber ?: 'N/A'}">N/A</td>
+                                    <td>
+                                        <span th:if="${student.enabled}" class="status-badge completed">Active</span>
+                                        <span th:unless="${student.enabled}" class="status-badge pending">Disabled</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(student.createdAt, 'MMM dd, yyyy')}">Jan 01, 2024</td>
+                                    <td>
+                                        <form th:action="@{'/admin/students/' + ${student.id} + '/toggle'}" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm" 
+                                                    th:classappend="${student.enabled ? 'btn-danger' : 'btn-success'}"
+                                                    th:text="${student.enabled ? 'Disable' : 'Enable'}">
+                                                Toggle
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
